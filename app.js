@@ -36,6 +36,18 @@ function clearFile() {
 	preview.removeAttribute('src');
 	fileStatus.textContent = 'No image selected';
 	scanButton.disabled = true;
+	document.getElementById('address-name').value = '';
+	document.getElementById('address-street').value = '';
+	document.getElementById('address-postcode').value = '';
+	document.getElementById('address-city').value = '';
+	document.getElementById('address-country').value = '';
+	document.getElementById('score').textContent = '—';
+	document.getElementById('result-summary').innerHTML = '';
+	document.getElementById('database-status').textContent = '';
+	document.getElementById('closest-match').hidden = true;
+	document.getElementById('checks').innerHTML = '';
+	document.getElementById('empty-state').style.display = 'flex';
+	document.getElementById('results').classList.remove('visible');
 }
 
 function normalizeAddress(value) {
@@ -222,11 +234,6 @@ dropzone.addEventListener('drop', event => setFile(event.dataTransfer.files[0]))
 }));
 document.getElementById('replace-button').addEventListener('click', () => fileInput.click());
 document.getElementById('clear-button').addEventListener('click', clearFile);
-document.getElementById('copy-button').addEventListener('click', event => {
-	navigator.clipboard.writeText(getAddressFromFields());
-	event.currentTarget.textContent = 'Copied';
-	window.setTimeout(() => { event.currentTarget.textContent = 'Copy address'; }, 1400);
-});
 document.getElementById('edit-button').addEventListener('click', event => {
 	const fields = document.querySelectorAll('#address-fields input');
 	const isEditing = event.currentTarget.dataset.editing === 'true';

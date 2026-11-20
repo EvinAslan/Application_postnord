@@ -4,16 +4,15 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>AddressCheck | Letter scanner</title>
-	<link rel="icon" type="image/svg+xml" href="address-check-favicon.svg">
-	<link rel="icon" type="image/png" sizes="180x180" href="address-check-icon.png">
-	<link rel="apple-touch-icon" sizes="180x180" href="address-check-icon.png">
+	<link rel="icon" type="image/png" href="address-check-icon.png">
+	<link rel="apple-touch-icon" href="address-check-icon.png">
 	<meta name="apple-mobile-web-app-title" content="AddressCheck">
 	<meta name="theme-color" content="#073b5c">
 	<link rel="stylesheet" href="app.css">
 </head>
 <body>
 	<header class="topbar">
-		<div class="brand"><img class="brand-icon" src="adress%20check%20icon.webp" alt=""><span>AddressCheck</span></div>
+		<div class="brand"><img class="brand-icon" src="address-check-icon.png" alt=""><span>AddressCheck</span></div>
 	</header>
 
 	<main>
@@ -47,11 +46,15 @@
 					<div class="closest-match" id="closest-match" hidden></div>
 					  <div class="address-box"><label>Extracted address</label><div class="address-fields" id="address-fields"><div class="address-field"><label for="address-name">Name</label><input id="address-name" type="text" disabled></div><div class="address-field"><label for="address-street">Street and house number</label><input id="address-street" type="text" disabled></div><div class="address-field"><label for="address-postcode">Postcode</label><input id="address-postcode" type="text" disabled></div><div class="address-field"><label for="address-city">City</label><input id="address-city" type="text" disabled></div><div class="address-field"><label for="address-country">Country</label><input id="address-country" type="text" disabled></div></div><small class="address-help">Review each field. Correct any OCR mistakes before checking the address.</small></div>
 					<div class="checks" id="checks"></div>
-						<div class="result-footer"><button class="button button-quiet" id="edit-button" type="button">Correct address</button><button class="button button-primary" id="copy-button" type="button">Copy address</button></div>
+						<div class="result-footer"><button class="button button-quiet" id="edit-button" type="button">Correct address</button></div>
 				</div>
 			</article>
 		</section>
 	</main>
+
+	<footer class="page-footer">
+		<p><a href="https://www.flaticon.com/free-icon/relocate_4413661" target="_blank">Relocate icon</a> by <a href="https://www.flaticon.com/authors/flat-icons" target="_blank">Flat Icons</a> from <a href="https://www.flaticon.com" target="_blank">Flaticon</a></p>
+	</footer>
 
 	<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 	<script defer src="app.js"></script>
