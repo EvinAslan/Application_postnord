@@ -108,7 +108,7 @@ async function loadAddressDatabase() {
 			.filter(record => record.bor_kvar)
 			.map(record => ({
 				record,
-				key: normalizeAddress(record.namn + '\n' + record.gata + '\n' + record.postnummer + ' ' + record.ort + '\nSweden')
+				key: normalizeAddress([record.namn, record.gata, record.postnummer, record.ort].join('\n'))
 			}));
 		databaseReady = true;
 		fileStatus.textContent = '';
@@ -167,16 +167,17 @@ function renderResults(address) {
 	const postcode = document.getElementById('address-postcode').value.trim();
 	const city = document.getElementById('address-city').value.trim();
 	const country = document.getElementById('address-country').value.trim();
-	const addressKey = normalizeAddress(getAddressFromFields());
+	const addressKey = normalizeAddress([name, street, postcode, city].join('\n'));
 	const closestMatch = findClosestAddress(addressKey);
 	const addressExists = closestMatch?.key === addressKey;
 	const reliableMatch = addressExists || closestMatch?.score >= minimumMatchScore;
 	renderClosestMatch(reliableMatch ? closestMatch : null, addressExists);
 	const matchPercentage = addressExists ? 100 : Math.round((closestMatch?.score || 0) * 100);
+	const countryIsSwedish = ['sweden', 'sverige'].includes(normalizeAddress(country));
 	const checks = [
 		{ type: street && /\d/.test(street) ? 'pass' : 'warn', title: street && /\d/.test(street) ? 'Street address found' : 'Street address needs review', detail: street && /\d/.test(street) ? 'House number and street name were detected.' : 'Check the street and house number field.' },
 		{ type: /^\d{3}\s?\d{2}$/.test(postcode) ? 'pass' : 'warn', title: /^\d{3}\s?\d{2}$/.test(postcode) ? 'Postcode format valid' : 'Postcode needs review', detail: /^\d{3}\s?\d{2}$/.test(postcode) ? 'The postcode matches the local format.' : 'Check the five-digit postcode.' },
-		{ type: city && country ? 'pass' : 'warn', title: city && country ? 'City and country found' : 'City or country needs review', detail: city && country ? 'Both destination fields are present.' : 'Check the city and country fields.' },
+		{ type: city && countryIsSwedish ? 'pass' : 'warn', title: city && countryIsSwedish ? 'City and country found' : 'City or country needs review', detail: city && countryIsSwedish ? 'Both destination fields are valid.' : 'Check the city and country fields.' },
 		{ type: addressExists ? 'pass' : 'fail', title: addressExists ? 'Address exists in database' : 'Address missing from database', detail: addressExists ? 'The scanned address matches a registered address.' : reliableMatch ? 'A similar address was found; review the suggestion.' : 'No reliable matching address was found.' }
 	];
 	document.getElementById('score').textContent = matchPercentage + '%';
