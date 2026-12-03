@@ -77,19 +77,48 @@ function prepareImageForOcr(file) {
 	return new Promise((resolve, reject) => {
 		const image = new Image();
 		image.onload = () => {
-			const scale = Math.max(1, Math.min(2, 1800 / image.width));
+			const scale = Math.min(2, 1800 / Math.max(image.width, image.height));
 			const canvas = document.createElement('canvas');
 			canvas.width = Math.round(image.width * scale);
 			canvas.height = Math.round(image.height * scale);
 			const context = canvas.getContext('2d', { willReadFrequently: true });
 			context.drawImage(image, 0, 0, canvas.width, canvas.height);
 			const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-			for (let index = 0; index < pixels.data.length; index += 4) {
-				const gray = pixels.data[index] * .299 + pixels.data[index + 1] * .587 + pixels.data[index + 2] * .114;
-				const contrast = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
-				pixels.data[index] = contrast;
-				pixels.data[index + 1] = contrast;
-				pixels.data[index + 2] = contrast;
+			const width = canvas.width;
+			const height = canvas.height;
+			const stride = width + 1;
+			const grayscale = new Uint8Array(width * height);
+			const integral = new Uint32Array(stride * (height + 1));
+			for (let y = 0; y < height; y += 1) {
+				let rowTotal = 0;
+				for (let x = 0; x < width; x += 1) {
+					const pixelIndex = (y * width + x) * 4;
+					const gray = pixels.data[pixelIndex] * .299 + pixels.data[pixelIndex + 1] * .587 + pixels.data[pixelIndex + 2] * .114;
+					const contrast = Math.max(0, Math.min(255, (gray - 128) * 1.35 + 128));
+					const value = Math.round(contrast);
+					grayscale[y * width + x] = value;
+					rowTotal += value;
+					integral[(y + 1) * stride + x + 1] = integral[y * stride + x + 1] + rowTotal;
+				}
+			}
+			const radius = 20;
+			for (let y = 0; y < height; y += 1) {
+				const top = Math.max(0, y - radius);
+				const bottom = Math.min(height, y + radius + 1);
+				for (let x = 0; x < width; x += 1) {
+					const left = Math.max(0, x - radius);
+					const right = Math.min(width, x + radius + 1);
+					const area = (right - left) * (bottom - top);
+					const sum = integral[bottom * stride + right] - integral[top * stride + right] -
+						integral[bottom * stride + left] + integral[top * stride + left];
+					const threshold = sum / area - 12;
+					const value = grayscale[y * width + x] < threshold ? 0 : 255;
+					const pixelIndex = (y * width + x) * 4;
+					pixels.data[pixelIndex] = value;
+					pixels.data[pixelIndex + 1] = value;
+					pixels.data[pixelIndex + 2] = value;
+					pixels.data[pixelIndex + 3] = 255;
+				}
 			}
 			context.putImageData(pixels, 0, 0);
 			resolve(canvas);
@@ -202,7 +231,7 @@ async function scanAddress() {
 		fileStatus.textContent = 'Improving image quality';
 		const preparedImage = await prepareImageForOcr(selectedFile);
 		const result = await Tesseract.recognize(preparedImage, 'swe+eng', {
-			 tessedit_pageseg_mode: '6',
+			tessedit_pageseg_mode: '11',
 			logger: message => {
 				if (message.status === 'recognizing text') fileStatus.textContent = 'Reading address ' + Math.round(message.progress * 100) + '%';
 			}
