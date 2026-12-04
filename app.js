@@ -54,13 +54,6 @@ function normalizeAddress(value) {
 	return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d{3})\s+(\d{2})/g, '$1$2').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, '|');
 }
 
-function getAddressFromFields() {
-	return ['address-name', 'address-street', 'address-postcode', 'address-city', 'address-country']
-		.map(id => document.getElementById(id).value.trim())
-		.filter(Boolean)
-		.join('\n');
-}
-
 function fillAddressFields(address) {
 	const lines = address.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 	const postcodeIndex = lines.findIndex(line => /\b\d{3}\s?\d{2}\b/.test(line));
@@ -189,8 +182,7 @@ function renderClosestMatch(match, exactMatch) {
 		'<small>' + (exactMatch ? 'Exact match' : confidence + '% similarity · Review this suggestion') + '</small>';
 }
 
-function renderResults(address) {
-	fillAddressFields(address);
+function renderResults() {
 	const name = document.getElementById('address-name').value.trim();
 	const street = document.getElementById('address-street').value.trim();
 	const postcode = document.getElementById('address-postcode').value.trim();
@@ -238,7 +230,8 @@ async function scanAddress() {
 		});
 		const extractedAddress = result.data.text.trim();
 		if (!extractedAddress) throw new Error('No address text detected');
-		renderResults(extractedAddress);
+		fillAddressFields(extractedAddress);
+		renderResults();
 		scanButton.innerHTML = 'Scan again <span aria-hidden="true">→</span>';
 		fileStatus.textContent = result.data.confidence < 55 ? 'Scan complete · please review the extracted fields' : selectedFile.name + ' · scanned just now';
 	} catch (error) {
@@ -271,7 +264,7 @@ document.getElementById('edit-button').addEventListener('click', event => {
 	event.currentTarget.dataset.editing = String(!isEditing);
 	event.currentTarget.textContent = isEditing ? 'Correct address' : 'Check corrected address';
 	if (isEditing) {
-		renderResults(getAddressFromFields());
+		renderResults();
 		event.currentTarget.textContent = 'Correct address';
 	} else {
 		document.getElementById('address-name').focus();
